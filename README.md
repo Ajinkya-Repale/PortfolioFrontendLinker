@@ -141,7 +141,7 @@ PortfolioBackendLinker/
 
 ## Author
 
-**Ajinkya Repale**
+**Ajinkya Repale -**
 Java Developer
 
 

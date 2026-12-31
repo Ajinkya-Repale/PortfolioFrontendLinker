@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import "../styles/navbar.css";
 
 const NAV_ITEMS = [
+  { id: "hero", label: "Home", mobileOnly: true },
   { id: "about", label: "About" },
   { id: "skills", label: "Skills" },
   { id: "projects", label: "Projects" },
@@ -15,6 +16,23 @@ export default function Navbar({ dark, setDark }) {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState(NAV_ITEMS[0].id);
+
+  // Mobile sidebar: lock page scroll, close on Escape or desktop resize
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = () => setMenuOpen(false);
+    const onKey = (e) => e.key === "Escape" && close();
+    const desktop = window.matchMedia("(min-width: 769px)");
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    desktop.addEventListener("change", close);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", close);
+    };
+  }, [menuOpen]);
 
   const scrollToSection = (id) => {
     const section = document.getElementById(id);
@@ -97,12 +115,21 @@ export default function Navbar({ dark, setDark }) {
         <span></span>
       </div>
 
+      {/* Dim background behind sidebar; tap to close */}
+      <div
+        className={`nav-overlay ${menuOpen ? "active" : ""}`}
+        onClick={() => setMenuOpen(false)}
+      ></div>
+
       <div className={`nav-links ${menuOpen ? "active" : ""}`}>
 
         {NAV_ITEMS.map((item) => (
           <button
             key={item.id}
-            className={activeSection === item.id ? "active-link" : ""}
+            className={[
+              activeSection === item.id ? "active-link" : "",
+              item.mobileOnly ? "mobile-only" : ""
+            ].join(" ")}
             onClick={() => scrollToSection(item.id)}
           >
             {item.label}

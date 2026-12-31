@@ -5,6 +5,32 @@ import "../styles/CertificatesAdmin.css";
 const extractId = (cert) =>
   cert?._id?.$oid || cert?._id || cert?.id || null;
 
+const ICONS = {
+  warning: "M12 3 2 21h20L12 3zM12 10v5M12 18h.01",
+  check: "M5 12l5 5L20 7",
+  close: "M6 6l12 12M18 6 6 18",
+  edit: "M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4",
+  trash: "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",
+  trophy: "M8 4h8v6a4 4 0 0 1-8 0V4zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 14v4M8 20h8",
+};
+
+const Icon = ({ name, size = 16 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    style={{ verticalAlign: "-0.18em", flexShrink: 0 }}
+  >
+    <path d={ICONS[name]} />
+  </svg>
+);
+
 export default function CertificatesAdmin() {
   const [certificates, setCertificates] = useState([]);
   const [form, setForm] = useState({ title: "", issuer: "", issueDate: "", credentialUrl: "" });
@@ -102,7 +128,7 @@ export default function CertificatesAdmin() {
 
       {error && (
         <div className="cert-error-banner">
-          ⚠ {error}
+          <Icon name="warning" /> {error}
           <button className="btn btn-ghost btn-sm" onClick={fetchCertificates}>Retry</button>
         </div>
       )}
@@ -160,9 +186,9 @@ export default function CertificatesAdmin() {
           {editingId ? (
             <>
               <button className="btn btn-save" onClick={handleUpdate} disabled={loading}>
-                {loading ? "Saving…" : "✓ Save Changes"}
+                {loading ? "Saving…" : <><Icon name="check" /> Save Changes</>}
               </button>
-              <button className="btn btn-ghost" onClick={handleCancel}>✕ Cancel</button>
+              <button className="btn btn-ghost" onClick={handleCancel}><Icon name="close" /> Cancel</button>
             </>
           ) : (
             <button className="btn btn-primary" onClick={handleAdd} disabled={loading}>
@@ -180,7 +206,7 @@ export default function CertificatesAdmin() {
       <div className="cert-list">
         {certificates.length === 0 ? (
           <div className="cert-empty">
-            <div className="cert-empty-icon">🏆</div>
+            <div className="cert-empty-icon"><Icon name="trophy" size={40} /></div>
             {error ? "Failed to load entries." : "No certificates yet. Add one above."}
           </div>
         ) : (
@@ -207,14 +233,14 @@ export default function CertificatesAdmin() {
                   {isEditing ? (
                     <>
                       <button className="btn btn-save btn-sm" onClick={handleUpdate} disabled={loading}>
-                        {loading ? "…" : "✓ Save"}
+                        {loading ? "…" : <><Icon name="check" /> Save</>}
                       </button>
-                      <button className="btn btn-ghost btn-sm" onClick={handleCancel}>✕ Cancel</button>
+                      <button className="btn btn-ghost btn-sm" onClick={handleCancel}><Icon name="close" /> Cancel</button>
                     </>
                   ) : (
                     <>
-                      <button className="btn btn-ghost btn-sm" onClick={() => handleEdit(cert)}>✏ Edit</button>
-                      <button className="btn btn-danger btn-sm" onClick={() => handleDelete(id)}>🗑 Delete</button>
+                      <button className="btn btn-ghost btn-sm" onClick={() => handleEdit(cert)}><Icon name="edit" /> Edit</button>
+                      <button className="btn btn-danger btn-sm" onClick={() => handleDelete(id)}><Icon name="trash" /> Delete</button>
                     </>
                   )}
                 </div>

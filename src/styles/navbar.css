@@ -162,6 +162,17 @@ HAMBURGER
   transform: translateY(-8px) rotate(-45deg);
 }
 
+.nav-overlay {
+  display: none;
+}
+
+/* Home shows only in the mobile sidebar */
+@media (min-width: 769px) {
+  .nav-links button.mobile-only {
+    display: none;
+  }
+}
+
 /* ------------------------------
 TABLET
 ------------------------------ */
@@ -207,38 +218,142 @@ MOBILE
     flex: 0 0 auto;
   }
 
+  /* backdrop-filter would trap the fixed sidebar inside the top bar */
+  .navbar {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .nav-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.45s ease, visibility 0.45s !important;
+  }
+
+  .nav-overlay.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* Sidebar */
   .nav-links {
     position: fixed;
-    top: 57px;
+    top: 0;
+    bottom: 0;
     left: 0;
-    right: 0;
+    width: min(75vw, 300px);
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: auto;
-    gap: 20px;
-    padding: 24px 0 28px;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 88px 20px 32px;
+    overflow-y: auto;
+    box-sizing: border-box;
     z-index: 1001;
     background-color: #ffffff;
-    border-bottom: 1px solid var(--border);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    border-right: 1px solid var(--border);
+    box-shadow: 8px 0 24px rgba(0, 0, 0, 0.12);
 
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(-10px);
-    transition: opacity 0.3s ease, transform 0.3s ease;
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s !important;
   }
 
   .dark .nav-links {
     background-color: #02101f;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    box-shadow: 8px 0 24px rgba(0, 0, 0, 0.4);
   }
 
   .nav-links.active {
+    visibility: visible;
+    transform: translateX(0);
+  }
+
+  .nav-links button {
+    flex-shrink: 0;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 0.3s ease, transform 0.3s ease, color 0.3s, background-color 0.3s !important;
+  }
+
+  /* Line between logo/cross header and links */
+  .nav-links::before {
+    content: "";
+    position: absolute;
+    top: 68px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Full-width rows, easy to tap */
+  .nav-links button {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 12px;
+    letter-spacing: 0.3px;
+  }
+
+  /* Pill highlight replaces underline on mobile */
+  .nav-links button::after {
+    display: none;
+  }
+
+  .nav-links button.active-link,
+  .nav-links button:active {
+    color: var(--accent);
+    background-color: rgba(37, 99, 235, 0.15);
+  }
+
+  /* Cross button sits on the sidebar and slides in with it */
+  .hamburger.open {
+    position: fixed;
+    top: 18px;
+    left: calc(min(75vw, 300px) - 54px);
+    animation: cross-slide-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes cross-slide-in {
+    from {
+      transform: translateX(calc(-1 * min(75vw, 300px)));
+    }
+  }
+
+  /* Links appear one after another */
+  .nav-links.active button {
     opacity: 1;
-    pointer-events: all;
-    transform: translateY(0);
+    transform: translateX(0);
+  }
+
+  .nav-links.active button:nth-child(1) { transition-delay: 0.08s !important; }
+  .nav-links.active button:nth-child(2) { transition-delay: 0.12s !important; }
+  .nav-links.active button:nth-child(3) { transition-delay: 0.16s !important; }
+  .nav-links.active button:nth-child(4) { transition-delay: 0.20s !important; }
+  .nav-links.active button:nth-child(5) { transition-delay: 0.24s !important; }
+  .nav-links.active button:nth-child(6) { transition-delay: 0.28s !important; }
+  .nav-links.active button:nth-child(7) { transition-delay: 0.32s !important; }
+  .nav-links.active button:nth-child(8) { transition-delay: 0.36s !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-overlay,
+    .nav-links,
+    .nav-links button {
+      transition: none !important;
+    }
+
+    .hamburger.open {
+      animation: none;
+    }
+
+    .nav-links.active button {
+      transition-delay: 0s !important;
+    }
   }
 
   .nav-links button {

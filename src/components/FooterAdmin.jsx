@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { FiAlertTriangle, FiCheck, FiX, FiLink } from "react-icons/fi";
 import "../styles/FooterAdmin.css";
 
 // ── helper: safely extract MongoDB _id regardless of shape ──────────────────
@@ -105,7 +106,7 @@ export default function FooterAdmin() {
 
       {error && (
         <div className="footer-admin-error-banner">
-          ⚠ {error}
+          <FiAlertTriangle aria-hidden="true" /> {error}
           <button className="fa-btn fa-btn-ghost fa-btn-sm" onClick={fetchFooter}>Retry</button>
         </div>
       )}
@@ -155,10 +156,10 @@ export default function FooterAdmin() {
           {editingId ? (
             <>
               <button className="fa-btn fa-btn-save fa-btn-sm" onClick={handleUpdate} disabled={loading}>
-                {loading ? "…" : "✓ Save"}
+                {loading ? "…" : <><FiCheck aria-hidden="true" /> Save</>}
               </button>
               <button className="fa-btn fa-btn-ghost fa-btn-sm" onClick={handleCancel}>
-                ✕ Cancel
+                <FiX aria-hidden="true" /> Cancel
               </button>
             </>
           ) : (
@@ -177,7 +178,7 @@ export default function FooterAdmin() {
       <div className="footer-admin-list">
         {footerData.length === 0 ? (
           <div className="footer-admin-empty">
-            <div className="footer-admin-empty-icon">🔗</div>
+            <div className="footer-admin-empty-icon"><FiLink aria-hidden="true" /></div>
             {error ? "Failed to load entries." : "No footer entries yet. Add one above."}
           </div>
         ) : (
@@ -199,10 +200,10 @@ export default function FooterAdmin() {
                   {isEditing ? (
                     <>
                       <button className="fa-btn fa-btn-save fa-btn-sm" onClick={handleUpdate} disabled={loading}>
-                        {loading ? "…" : "✓ Save"}
+                        {loading ? "…" : <><FiCheck aria-hidden="true" /> Save</>}
                       </button>
                       <button className="fa-btn fa-btn-ghost fa-btn-sm" onClick={handleCancel}>
-                        ✕ Cancel
+                        <FiX aria-hidden="true" /> Cancel
                       </button>
                     </>
                   ) : (

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { FiEye, FiEyeOff, FiUser, FiLock, FiArrowLeft, FiAlertCircle } from "react-icons/fi";
 import "../styles/admin.css";
 
 const BASE_URL = "https://portfoliobackendlinker.onrender.com";
@@ -53,10 +53,13 @@ export default function AdminLogin({ setAdmin }) {
       <div className="admin-container">
         <div className="admin-card">
 
+          <img className="admin-logo" src="/logo.png" alt="AR logo" />
           <h2>Admin Login</h2>
+          <p className="admin-subtitle">Sign in to edit your portfolio</p>
 
           {error && (
-            <div className="admin-error">
+            <div className="admin-error" role="alert">
+              <FiAlertCircle aria-hidden="true" />
               {error}
             </div>
           )}
@@ -64,20 +67,31 @@ export default function AdminLogin({ setAdmin }) {
           <form onSubmit={handleLogin}>
 
             {/* Admin Name */}
+            <label htmlFor="admin-name">Admin name</label>
             <div className="input-group">
+              <FiUser className="input-icon" aria-hidden="true" />
               <input
+                id="admin-name"
                 type="text"
-                placeholder="Admin Name"
+                placeholder="Enter admin name"
+                autoComplete="username"
+                autoFocus
+                required
                 value={adminName}
                 onChange={(e) => setAdminName(e.target.value)}
               />
             </div>
 
             {/* Password with Eye Toggle */}
+            <label htmlFor="admin-password">Password</label>
             <div className="input-group">
+              <FiLock className="input-icon" aria-hidden="true" />
               <input
+                id="admin-password"
                 type={showPassword ? "text" : "password"}
-                placeholder="Password"
+                placeholder="Enter password"
+                autoComplete="current-password"
+                required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
@@ -87,16 +101,13 @@ export default function AdminLogin({ setAdmin }) {
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
-                {showPassword ? <FaEyeSlash /> : <FaEye />}
+                {showPassword ? <FiEyeOff /> : <FiEye />}
               </button>
             </div>
 
             {/* Login Button */}
-            <button
-              className="admin-btn"
-              type="submit"
-              disabled={loading}
-            >
+            <button className="admin-btn" type="submit" disabled={loading}>
+              {loading && <span className="admin-spinner" aria-hidden="true" />}
               {loading ? "Logging in…" : "Login"}
             </button>
 
@@ -107,7 +118,7 @@ export default function AdminLogin({ setAdmin }) {
             className="admin-back-btn"
             onClick={() => navigate("/")}
           >
-            <span className="back-arrow">←</span>
+            <FiArrowLeft className="back-arrow" aria-hidden="true" />
             Back to Portfolio
           </button>
 

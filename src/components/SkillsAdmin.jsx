@@ -28,6 +28,9 @@ import { FaGitAlt, FaGithub, FaDocker, FaFigma, FaLinux } from "react-icons/fa";
 import { VscVscode } from "react-icons/vsc";
 import { SiKubernetes, SiPostman, SiJira } from "react-icons/si";
 
+// UI icons (SVG)
+import { FiAlertTriangle, FiCheck, FiX, FiEdit2, FiTrash2, FiZap } from "react-icons/fi";
+
 import "../styles/AdminSkills.css";
 
 // ── Full icon map — key must match backend SkillsService.iconMap ──────────────
@@ -261,7 +264,7 @@ export default function SkillsAdmin() {
 
       {error && (
         <div className="skills-error-banner">
-          ⚠ {error}
+          <FiAlertTriangle aria-hidden="true" /> {error}
           <button className="btn btn-ghost btn-sm" onClick={fetchSkills}>Retry</button>
         </div>
       )}
@@ -324,9 +327,9 @@ export default function SkillsAdmin() {
           {editingId ? (
             <>
               <button className="btn btn-save" onClick={handleUpdate} disabled={loading}>
-                {loading ? "Saving…" : "✓ Save Changes"}
+                {loading ? "Saving…" : <><FiCheck aria-hidden="true" /> Save Changes</>}
               </button>
-              <button className="btn btn-ghost" onClick={handleCancel}>✕ Cancel</button>
+              <button className="btn btn-ghost" onClick={handleCancel}><FiX aria-hidden="true" /> Cancel</button>
             </>
           ) : (
             <button className="btn btn-primary" onClick={handleAdd} disabled={loading}>
@@ -367,13 +370,13 @@ export default function SkillsAdmin() {
                     <div className="skill-card-actions">
                       {isEditing ? (
                         <>
-                          <button className="btn btn-save btn-sm" onClick={handleUpdate}>✓</button>
-                          <button className="btn btn-ghost btn-sm" onClick={handleCancel}>✕</button>
+                          <button className="btn btn-save btn-sm" onClick={handleUpdate} aria-label="Save"><FiCheck /></button>
+                          <button className="btn btn-ghost btn-sm" onClick={handleCancel} aria-label="Cancel"><FiX /></button>
                         </>
                       ) : (
                         <>
-                          <button className="btn btn-ghost btn-sm" onClick={() => handleEdit(skill)}>✏</button>
-                          <button className="btn btn-danger btn-sm" onClick={() => handleDelete(id)}>🗑</button>
+                          <button className="btn btn-ghost btn-sm" onClick={() => handleEdit(skill)} aria-label="Edit"><FiEdit2 /></button>
+                          <button className="btn btn-danger btn-sm" onClick={() => handleDelete(id)} aria-label="Delete"><FiTrash2 /></button>
                         </>
                       )}
                     </div>
@@ -387,7 +390,7 @@ export default function SkillsAdmin() {
 
       {skills.length === 0 && !error && (
         <div className="skills-empty">
-          <div className="skills-empty-icon">⚡</div>
+          <div className="skills-empty-icon"><FiZap aria-hidden="true" /></div>
           No skills yet. Add one above.
         </div>
       )}

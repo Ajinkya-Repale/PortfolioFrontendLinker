@@ -269,6 +269,143 @@
 
 
 /* ==========================================
+   LOGIN REDESIGN
+========================================== */
+
+.admin-section {
+  overflow-y: auto;
+  align-items: flex-start !important;
+  height: 100dvh !important;
+  background: radial-gradient(circle at 50% 30%, #152447 0%, #0b0f1a 60%) !important;
+}
+
+.admin-section .admin-container {
+  max-width: 440px;
+  margin: auto 0;
+}
+
+.admin-section .admin-card {
+  background: #121a2e;
+  border-color: #243049;
+  padding: 36px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.admin-section .admin-card:hover {
+  border-color: #243049;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.admin-logo {
+  display: block;
+  height: 52px;
+  max-width: 160px;
+  object-fit: contain;
+  margin: 0 auto 16px;
+}
+
+.admin-section .admin-card h2 {
+  font-size: 26px;
+  margin: 0 0 4px;
+  background: none;
+  color: #f1f5f9 !important;
+  -webkit-text-fill-color: #f1f5f9 !important;
+}
+
+.admin-subtitle {
+  margin: 0 0 28px;
+  text-align: center;
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+.admin-section label {
+  display: block;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: #cbd5e1;
+  margin-bottom: 8px;
+}
+
+.admin-section .input-group {
+  margin-bottom: 18px;
+}
+
+.admin-section .input-group input {
+  height: 50px;
+  padding-left: 44px;
+  border-radius: 12px;
+  border-color: #2a3752;
+  font-size: 16px; /* stops iOS zoom on focus */
+}
+
+.input-icon {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #64748b;
+  pointer-events: none;
+}
+
+.input-group:focus-within .input-icon {
+  color: #60a5fa;
+}
+
+.admin-section .admin-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  border-radius: 12px;
+  margin-top: 8px;
+}
+
+.admin-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: admin-spin 0.7s linear infinite;
+}
+
+@keyframes admin-spin {
+  to { transform: rotate(360deg); }
+}
+
+.admin-section .admin-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 10px;
+}
+
+.admin-section .admin-back-btn {
+  margin-top: 22px !important;
+  padding-top: 18px !important;
+  color: #94a3b8 !important;
+}
+
+.admin-section .admin-back-btn:hover {
+  color: #60a5fa !important;
+}
+
+.admin-section button:focus-visible {
+  outline: 2px solid #60a5fa !important;
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .admin-section .admin-card {
+    padding: 28px 22px;
+  }
+}
+
+
+/* ==========================================
    REGISTER TEXT
 ========================================== */
 

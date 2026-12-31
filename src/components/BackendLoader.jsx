@@ -1,145 +1,141 @@
 import React, { useState, useEffect } from "react";
 
+const PING_URL = "https://portfoliobackendlinker.onrender.com/hero/all";
+const RADIUS = 70;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+const css = `
+.bl { position: fixed; inset: 0; z-index: 9999; overflow-y: auto; display: flex;
+  padding: 24px; box-sizing: border-box; background: #020617; color: #f8fafc;
+  font-family: Inter, system-ui, sans-serif; text-align: center; }
+.bl-box { margin: auto; width: 100%; max-width: 320px; display: flex; flex-direction: column; align-items: center; }
+.bl-logo { height: 56px; width: auto; max-width: 180px; object-fit: contain; margin-bottom: 32px; }
+.bl-dial { position: relative; width: 160px; height: 160px; margin-bottom: 24px; }
+.bl-dial > svg { position: absolute; inset: 0; }
+.bl-arc { transition: stroke-dashoffset .8s ease, stroke .3s; }
+.bl-led { animation: bl-blink 1.2s ease-in-out infinite; }
+.bl-status { font-size: 1.05rem; font-weight: 600; margin: 0 0 6px; min-height: 1.6em; }
+.bl-meta { font-size: .85rem; color: #94a3b8; font-variant-numeric: tabular-nums; margin-bottom: 32px; }
+.bl-note { display: flex; gap: 12px; text-align: left; font-size: .8rem; line-height: 1.6;
+  color: #94a3b8; border-top: 1px solid #1e293b; padding-top: 20px; }
+.bl-note svg { flex-shrink: 0; margin-top: 2px; }
+.bl-note strong { color: #f8fafc; }
+@keyframes bl-blink { 50% { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .bl-led { animation: none; } .bl-arc { transition: none; } }
+`;
+
+const getStatus = (seconds) => {
+  if (seconds >= 60) return "Still waking, please keep this open";
+  if (seconds >= 15) return "Taking longer than usual";
+  return "Waking up the server";
+};
+
 export default function BackendLoader({ onReady }) {
   const [progress, setProgress] = useState(0);
-  const [status, setStatus] = useState("Waking up server...");
-  const [dots, setDots] = useState("");
+  const [seconds, setSeconds] = useState(0);
+  const [ready, setReady] = useState(false);
 
+  // Clock and estimated progress (holds at 90% until the backend replies)
   useEffect(() => {
-    // Animate dots
-    const dotsInterval = setInterval(() => {
-      setDots(prev => prev.length >= 3 ? "" : prev + ".");
-    }, 500);
+    if (ready) return;
+    const clock = setInterval(() => {
+      setSeconds((s) => s + 1);
+      setProgress((p) => Math.min(p + (90 - p) * 0.06, 90));
+    }, 1000);
+    return () => clearInterval(clock);
+  }, [ready]);
 
-    // Animate progress bar
-    const progressInterval = setInterval(() => {
-      setProgress(prev => {
-        if (prev >= 90) return prev; // stop at 90 until backend responds
-        return prev + Math.random() * 8;
-      });
-    }, 800);
+  // Ping backend until it responds
+  useEffect(() => {
+    let cancelled = false;
+    let retry;
 
-    // Update status messages
-    const statusMessages = [
-      { time: 2000,  msg: "Waking up server..." },
-      { time: 5000,  msg: "Connecting to database..." },
-      { time: 10000, msg: "Almost there..." },
-      { time: 15000, msg: "Taking longer than usual..." },
-      { time: 20000, msg: "Still loading, please wait..." },
-    ];
-
-    const timeouts = statusMessages.map(({ time, msg }) =>
-      setTimeout(() => setStatus(msg), time)
-    );
-
-    // Ping backend until it responds
-    const pingBackend = async () => {
+    const ping = async () => {
       try {
-        const res = await fetch(
-          "https://portfoliobackendlinker.onrender.com/hero/all"
-        );
+        const res = await fetch(PING_URL);
+        if (cancelled) return;
         if (res.ok) {
+          setReady(true);
           setProgress(100);
-          setStatus("Ready!");
-          setTimeout(() => onReady(), 600);
-        } else {
-          setTimeout(pingBackend, 3000);
+          return;
         }
       } catch {
-        setTimeout(pingBackend, 3000);
+        // server still asleep
       }
+      if (!cancelled) retry = setTimeout(ping, 3000);
     };
 
-    pingBackend();
-
+    ping();
     return () => {
-      clearInterval(dotsInterval);
-      clearInterval(progressInterval);
-      timeouts.forEach(clearTimeout);
+      cancelled = true;
+      clearTimeout(retry);
     };
   }, []);
 
+  useEffect(() => {
+    if (!ready) return;
+    const done = setTimeout(onReady, 600);
+    return () => clearTimeout(done);
+  }, [ready]);
+
+  const accent = ready ? "#34d399" : "#60a5fa";
+
   return (
-    <div style={{
-      position: "fixed",
-      inset: 0,
-      background: "#020617",
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      justifyContent: "center",
-      zIndex: 9999,
-      fontFamily: "Inter, sans-serif",
-      padding: "20px",
-    }}>
+    <div className="bl">
+      <style>{css}</style>
+      <div className="bl-box">
+        <img className="bl-logo" src="/logo.png" alt="AR logo" />
 
-      {/* Logo */}
-      <div style={{
-        fontSize: "2rem",
-        fontWeight: 700,
-        background: "linear-gradient(90deg, #60a5fa, #2563eb)",
-        backgroundClip: "text",
-        WebkitBackgroundClip: "text",
-        WebkitTextFillColor: "transparent",
-        marginBottom: "48px",
-      }}>
-        PortDev
+        <div
+          className="bl-dial"
+          role="progressbar"
+          aria-label="Loading portfolio"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress)}
+        >
+          <svg viewBox="0 0 160 160" fill="none" aria-hidden="true">
+            <circle cx="80" cy="80" r={RADIUS} stroke="#1e293b" strokeWidth="6" />
+            <circle
+              className="bl-arc"
+              cx="80" cy="80" r={RADIUS}
+              stroke={accent} strokeWidth="6" strokeLinecap="round"
+              strokeDasharray={CIRCUMFERENCE}
+              strokeDashoffset={CIRCUMFERENCE * (1 - progress / 100)}
+              transform="rotate(-90 80 80)"
+            />
+          </svg>
+          <svg viewBox="0 0 160 160" fill="none" stroke={accent} strokeWidth="3"
+            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            {ready ? (
+              <path d="M54 82l18 18 34-38" strokeWidth="7" />
+            ) : (
+              <>
+                <rect x="50" y="52" width="60" height="24" rx="6" />
+                <rect x="50" y="84" width="60" height="24" rx="6" />
+                <path d="M84 64h14M84 96h14" />
+                <circle className="bl-led" cx="63" cy="64" r="2.5" fill={accent} />
+                <circle className="bl-led" cx="63" cy="96" r="2.5" fill={accent} style={{ animationDelay: ".6s" }} />
+              </>
+            )}
+          </svg>
+        </div>
+
+        <p className="bl-status" role="status">{ready ? "Ready" : getStatus(seconds)}</p>
+        <div className="bl-meta">{Math.round(progress)}% after {seconds}s</div>
+
+        <div className="bl-note">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60a5fa"
+            strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          <span>
+            The backend runs on Render’s free plan and sleeps when idle. Waking it
+            can take <strong>1–2 minutes</strong>. Thanks for waiting.
+          </span>
+        </div>
       </div>
-
-      {/* Progress bar */}
-      <div style={{
-        width: "280px",
-        height: "4px",
-        background: "rgba(255,255,255,0.1)",
-        borderRadius: "999px",
-        overflow: "hidden",
-        marginBottom: "20px",
-      }}>
-        <div style={{
-          height: "100%",
-          width: `${Math.min(progress, 100)}%`,
-          background: "linear-gradient(90deg, #60a5fa, #2563eb)",
-          borderRadius: "999px",
-          transition: "width 0.8s ease",
-        }} />
-      </div>
-
-      {/* Percentage */}
-      <div style={{
-        fontSize: "0.85rem",
-        color: "#60a5fa",
-        fontWeight: 600,
-        marginBottom: "12px",
-      }}>
-        {Math.min(Math.round(progress), 100)}%
-      </div>
-
-      {/* Status */}
-      <div style={{
-        fontSize: "0.95rem",
-        color: "#94a3b8",
-        marginBottom: "32px",
-      }}>
-        {status}{dots}
-      </div>
-
-      {/* Info note */}
-      <div style={{
-        fontSize: "0.78rem",
-        color: "#475569",
-        textAlign: "center",
-        maxWidth: "300px",
-        lineHeight: 1.6,
-        padding: "12px 20px",
-        border: "1px solid rgba(255,255,255,0.06)",
-        borderRadius: "10px",
-        background: "rgba(255,255,255,0.03)",
-      }}>
-        🚀 Backend is hosted on <span style={{ color: "#60a5fa" }}>Render free plan</span>.
-        It may take <strong style={{ color: "#f8fafc" }}>1–2 minutes</strong> to wake up
-        after inactivity. Thanks for your patience!
-      </div>
-
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { FiCheck } from "react-icons/fi";
 import "../styles/experienceAdmin.css";
 
 const EMPTY_FORM = {
@@ -188,7 +189,7 @@ export default function ExperienceAdmin() {
                 onClick={handleUpdate}
                 disabled={loading}
               >
-                {loading ? "Saving..." : "✓ Save Changes"}
+                {loading ? "Saving..." : <><FiCheck aria-hidden="true" /> Save Changes</>}
               </button>
 
               <button
@@ -269,7 +270,7 @@ export default function ExperienceAdmin() {
                         className="btn btn-save btn-sm"
                         onClick={handleUpdate}
                       >
-                        ✓ Save
+                        <FiCheck aria-hidden="true" /> Save
                       </button>
 
                       <button

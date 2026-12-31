@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { FiMail, FiInbox } from "react-icons/fi";
 import "../styles/ContactAdmin.css";
 
 const extractId = (item) =>
@@ -258,7 +259,7 @@ export default function ContactAdmin() {
       <div className="ca-list">
         {contacts.length === 0 ? (
           <div className="ca-empty">
-            <div className="ca-empty-icon">📬</div>
+            <div className="ca-empty-icon"><FiMail aria-hidden="true" /></div>
             {error ? "Failed to load entries." : "No contact entries yet. Add one above."}
           </div>
         ) : (
@@ -365,7 +366,7 @@ export default function ContactAdmin() {
           <div className="ca-empty">Loading submissions…</div>
         ) : messages.length === 0 ? (
           <div className="ca-empty">
-            <div className="ca-empty-icon">📭</div>
+            <div className="ca-empty-icon"><FiInbox aria-hidden="true" /></div>
             {messagesError ? "Failed to load submissions." : "No messages submitted yet."}
           </div>
         ) : (
